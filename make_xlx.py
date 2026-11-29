@@ -4,10 +4,15 @@
 import csv, io, json, re, sys
 src, dst = sys.argv[1], sys.argv[2]
 txt = open(src, encoding="utf-8", errors="replace").read()
-try:
-    dialect = csv.Sniffer().sniff(txt[:4000], delimiters=",;\t|")
-except Exception:
-    dialect = csv.excel
+head = txt[:4000]
+if head.count(";") > head.count(","):
+    class dialect(csv.excel):
+        delimiter = ";"
+else:
+    try:
+        dialect = csv.Sniffer().sniff(head, delimiters=",;\t|")
+    except Exception:
+        dialect = csv.excel
 re_name = re.compile(r"^(XLX\d{3})$", re.I)
 re_ip = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
 re_host = re.compile(r"^[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)+$", re.I)

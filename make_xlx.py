@@ -13,29 +13,32 @@ else:
         dialect = csv.Sniffer().sniff(head, delimiters=",;\t|")
     except Exception:
         dialect = csv.excel
-re_name = re.compile(r"^(XLX\d{3})$", re.I)
+re_name = re.compile(r"^XLX[_\- ]?(\d{3})$", re.I)
+re_num = re.compile(r"^\d{3}$")
 re_ip = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
 re_host = re.compile(r"^[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)+$", re.I)
 out, seen = [], set()
 for row in csv.reader(io.StringIO(txt), dialect):
     cells = [c.strip().strip('"') for c in row]
-    name = next((c.upper() for c in cells if re_name.match(c)), None)
-    if not name:
-        # nekad je ime u obliku "XLX123 ..." ili "xlx123.domain"
-        for c in cells:
-            m = re.match(r"^(XLX\d{3})\b", c, re.I)
-            if m:
-                name = m.group(1).upper(); break
+    if not cells or cells[0].startswith("#"):
+        continue
+    name = None
+    for i, c in enumerate(cells):
+        m = re_name.match(c) or re.match(r"^XLX[_\- ]?(\d{3})\b", c, re.I)
+        if m:
+            name = "XLX" + m.group(1); break
+    if not name and cells and re_num.match(cells[0]):
+        name = "XLX" + cells[0]          # format "004;host;port" (samo broj)
     if not name or name in seen:
         continue
     host = next((c for c in cells if re_ip.match(c)), None)
     if not host:
-        host = next((c for c in cells if re_host.match(c) and not re_name.match(c) and "@" not in c), None)
+        host = next((c for c in cells if re_host.match(c) and not re_name.match(c) and not re_num.match(c) and "@" not in c), None)
     if not host:
         continue
     desc = []
     for c in cells:
-        if not c or c == host or re_name.match(c) or re_ip.match(c) or re.fullmatch(r"[\d.:/\- ]+", c) or c.lower().startswith("http"):
+        if not c or c == host or re_name.match(c) or re_num.match(c) or re_ip.match(c) or re.fullmatch(r"[\d.:/\- ]+", c) or c.lower().startswith("http"):
             continue
         if re_host.match(c):
             continue

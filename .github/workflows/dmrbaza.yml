@@ -37,10 +37,18 @@ jobs:
           ls -l ysf.csv
           head -5 ysf.csv
           python3 make_ysf.py ysf.csv ysf.json
+      - name: Skini listu XLX reflektora (D-Star)
+        continue-on-error: true
+        run: |
+          curl -fL --retry 3 --max-time 60 -A "Mozilla/5.0" -o xlx.csv https://w0chp.radio/digital-radio-lists/xlx-reflectors/download.csv
+          ls -l xlx.csv
+          head -5 xlx.csv
+          python3 make_xlx.py xlx.csv xlx.json
       - name: Objavi na grani data (bez gomilanja istorije)
         run: |
           mkdir out && cp dmr.bin dmr_all.txt masters.json out/
           test -f ysf.json && cp ysf.json out/ || echo "ysf.json nije napravljen"
+          test -f xlx.json && cp xlx.json out/ || echo "xlx.json nije napravljen"
           cd out
           git init -q -b data
           git config user.name "dmr-bot"

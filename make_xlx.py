@@ -4,22 +4,18 @@
 import csv, io, json, re, sys
 src, dst = sys.argv[1], sys.argv[2]
 txt = open(src, encoding="utf-8", errors="replace").read()
-head = txt[:4000]
-if head.count(";") > head.count(","):
-    class dialect(csv.excel):
-        delimiter = ";"
-else:
-    try:
-        dialect = csv.Sniffer().sniff(head, delimiters=",;\t|")
-    except Exception:
-        dialect = csv.excel
 re_name = re.compile(r"^XLX[_\- ]?(\d{3})$", re.I)
 re_num = re.compile(r"^\d{3}$")
 re_ip = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
 re_host = re.compile(r"^[a-z0-9]([a-z0-9\-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9\-]*[a-z0-9])?)+$", re.I)
 out, seen = [], set()
-for row in csv.reader(io.StringIO(txt), dialect):
-    cells = [c.strip().strip('"') for c in row]
+for line in txt.splitlines():
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    cells = [c.strip().strip('"') for c in re.split(r"[;\t,|]", line)]
+    if len(cells) < 2:
+        cells = line.split()
     if not cells or cells[0].startswith("#"):
         continue
     name = None

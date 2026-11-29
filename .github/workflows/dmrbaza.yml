@@ -40,7 +40,8 @@ jobs:
       - name: Skini listu XLX reflektora (D-Star)
         continue-on-error: true
         run: |
-          curl -fL --retry 3 --max-time 60 -A "Mozilla/5.0" -o xlx.csv https://w0chp.radio/digital-radio-lists/xlx-reflectors/download.csv
+          # w0chp.radio blokira botove (provera "nisi bot"); zvanicni XLX API daje listu bez toga
+          curl -fL --retry 3 --max-time 60 -A "Mozilla/5.0" -o xlx.csv "http://xlxapi.rlx.lu/api.php?do=GetXLXDMRMaster"
           ls -l xlx.csv
           head -5 xlx.csv
           python3 make_xlx.py xlx.csv xlx.json

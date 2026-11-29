@@ -31,7 +31,11 @@ jobs:
       - name: Skini listu YSF reflektora
         continue-on-error: true
         run: |
-          curl -fL --retry 3 -A "Mozilla/5.0" -o ysf.csv https://register.ysfreflector.de/export_csv.php
+          for u in https://www.pistar.uk/downloads/YSF_Hosts.txt http://www.pistar.uk/downloads/YSF_Hosts.txt; do
+            curl -fL --retry 2 --max-time 60 -A "Mozilla/5.0" -o ysf.csv "$u" && break
+          done
+          ls -l ysf.csv
+          head -5 ysf.csv
           python3 make_ysf.py ysf.csv ysf.json
       - name: Objavi na grani data (bez gomilanja istorije)
         run: |
